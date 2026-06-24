@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Light House - لوحة التحكم</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Playfair+Display:ital,wght@0,600;0,800;1,600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-main: #1A100C; 
+            --card-bg: #FDFBF7; 
+            --gold: #C89F59; 
+            --text-dark: #2C1810; 
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: var(--bg-main);
+            background-image: radial-gradient(circle at 50% 0%, #3a2218 0%, #1a100c 80%);
+            color: var(--text-dark);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        #dashboard-container {
+            width: 100%;
+            max-width: 1200px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .inner-paper {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            border: 1px solid var(--gold);
+            outline: 2px solid var(--gold);
+            outline-offset: -8px;
+            padding: 25px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo-text {
+            font-family: 'Playfair Display', serif;
+            letter-spacing: 0.08em;
+        }
+
+        .btn-gold {
+            background-color: var(--text-dark);
+            color: var(--gold);
+            border: 1px solid var(--gold);
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+        .btn-gold:hover:not(:disabled) {
+            background-color: var(--gold);
+            color: var(--text-dark);
+        }
+        .btn-gold:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-icon {
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            transition: transform 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px;
+            border-radius: 4px;
+        }
+        .btn-icon:hover { transform: scale(1.1); background-color: rgba(200,159,89,0.1); }
+        .text-danger { color: #dc2626; }
+        .text-edit { color: #0284c7; }
+
+        .input-gold {
+            width: 100%;
+            padding: 10px;
+            background-color: transparent;
+            border: 1px solid var(--gold);
+            border-radius: 6px;
+            color: var(--text-dark);
+            font-family: 'Cairo', sans-serif;
+            font-weight: 600;
+            outline: none;
+        }
+        .input-gold:focus { box-shadow: 0 0 0 2px rgba(200,159,89,0.3); }
+
+        .list-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            border-bottom: 1px dashed var(--gold);
+            transition: background 0.3s;
+        }
+        .list-item:hover { background-color: rgba(200,159,89,0.05); }
+        
+        .category-item {
+            cursor: pointer;
+            border-radius: 6px;
+            border: 1px solid transparent;
+        }
+        .category-item.active {
+            background-color: rgba(200,159,89,0.1);
+            border-color: var(--gold);
+            font-weight: bold;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 50;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .modal-content {
+            background: var(--card-bg);
+            border: 2px solid var(--gold);
+            padding: 25px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 400px;
+            transform: translateY(-20px);
+            transition: transform 0.3s;
+        }
+        .modal-overlay.active .modal-content { transform: translateY(0); }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 4px; }
+    </style>
+</head>
+<body>
+
+    <div id="dashboard-container">
+        <div class="inner-paper">
+            
+            <!-- الهيدر -->
+            <div class="text-center pb-6 border-b-2 border-[#C89F59] mb-6">
+                <h1 class="logo-text text-3xl md:text-4xl font-extrabold text-[#2C1810] uppercase">Light House Admin</h1>
+                <p class="text-[#C89F59] font-bold text-sm tracking-wide mt-1">لوحة التحكم - (شيت الأعمدة)</p>
+            </div>
+
+            <!-- تخطيط اللوحة -->
+            <div class="flex flex-col md:flex-row gap-8 flex-grow">
+                
+                <!-- عمود الأقسام -->
+                <div class="w-full md:w-1/3 flex flex-col border-b md:border-b-0 md:border-l-2 border-[#C89F59] border-opacity-30 pb-6 md:pb-0 md:pl-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-bold text-[#2C1810]">الأقسام</h2>
+                        <button class="btn-gold text-sm" onclick="openModal('category')">+ قسم جديد</button>
+                    </div>
+                    <div id="categories-list" class="flex flex-col gap-2 overflow-y-auto max-h-[60vh] pr-2">
+                        <!-- تُحقن الأقسام هنا -->
+                    </div>
+                </div>
+
+                <!-- عمود الأصناف -->
+                <div class="w-full md:w-2/3 flex flex-col">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 id="current-category-title" class="text-xl font-bold text-[#2C1810]">اختر قسماً</h2>
+                        <button id="add-item-btn" class="btn-gold text-sm hidden" onclick="openModal('item')">+ صنف جديد</button>
+                    </div>
+                    <div id="items-list" class="flex flex-col gap-2 overflow-y-auto max-h-[60vh] pr-2">
+                        <!-- تُحقن الأصناف هنا -->
+                        <div class="text-center text-gray-500 py-10">الرجاء اختيار قسم لعرض الأصناف.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-6 text-center pt-4 border-t-2 border-[#C89F59] border-opacity-30 flex flex-col items-center">
+                <button id="save-btn" onclick="saveAndPublish()" class="btn-gold px-8 py-3 text-lg w-full md:w-1/2">جاري الاتصال بقاعدة البيانات...</button>
+                <p class="text-xs text-gray-500 mt-2 font-bold">بمجرد الضغط على هذا الزر سيتم تحديث الأعمدة في الشيت والمنيو للعملاء.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة منبثقة (Modal) -->
+    <div id="modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="flex justify-between items-center border-b border-[#C89F59] pb-3 mb-4">
+                <h3 id="modal-title" class="text-xl font-bold text-[#2C1810]">...</h3>
+                <button onclick="closeModal()" class="text-gray-500 hover:text-red-500 font-bold text-xl">&times;</button>
+            </div>
+            
+            <input type="hidden" id="modal-mode">
+            <input type="hidden" id="modal-index">
+            
+            <div id="modal-body" class="flex flex-col gap-4">
+                <!-- يُحقن محتوى الفورم هنا -->
+            </div>
+
+            <div class="flex justify-end gap-3 mt-6">
+                <button onclick="closeModal()" class="px-4 py-2 text-gray-600 font-bold hover:bg-gray-100 rounded">إلغاء</button>
+                <button onclick="saveModalData()" class="btn-gold">تأكيد</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // الرابط الجديد الذي أرسلته
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyB9eeABViZNwakg94NNfJSeUbn15XYJPw0IP4rzxyQgWBi3rEqx2paeqqv5IXfFDI/exec';
+        let menuData = [];
+        let activeCategoryIndex = null;
+
+        window.onload = async () => {
+            const saveBtn = document.getElementById('save-btn');
+            saveBtn.disabled = true;
+
+            try {
+                const fetchUrl = SCRIPT_URL + "?t=" + new Date().getTime();
+                const response = await fetch(fetchUrl);
+                const textData = await response.text();
+
+                try {
+                    const data = JSON.parse(textData);
+                    if (data && Array.isArray(data)) {
+                        menuData = data;
+                    }
+                } catch(parseError) {
+                    console.error("البيانات ليست بصيغة JSON:", textData);
+                    // لا تظهر Alert هنا لكيلا تزعج المستخدم عند أول استخدام إن كان الشيت فارغاً
+                }
+
+            } catch (e) {
+                console.error("Error loading data:", e);
+                alert("تعذر جلب البيانات. يمكنك الاستمرار بإضافة بيانات جديدة وسيتم رفعها للسيرفر.");
+            }
+
+            saveBtn.innerText = "حفظ التعديلات ونشرها";
+            saveBtn.disabled = false;
+            renderCategories();
+        };
+
+        async function saveAndPublish() {
+            const saveBtn = document.getElementById('save-btn');
+            saveBtn.innerText = "جاري النشر للسيرفر...";
+            saveBtn.disabled = true;
+
+            try {
+                await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: {
+                        'Content-Type': 'text/plain',
+                    },
+                    body: JSON.stringify(menuData)
+                });
+                
+                alert('✅ تم الحفظ والنشر بنجاح! \nتم ترتيب البيانات كأعمدة في شيت جوجل وتم تحديث المنيو للعملاء.');
+            } catch (e) {
+                console.error("Error saving data:", e);
+                alert('❌ حدث خطأ أثناء النشر للسيرفر. يرجى التأكد من اتصال الإنترنت والمحاولة مرة أخرى.');
+            }
+
+            saveBtn.innerText = "حفظ التعديلات ونشرها";
+            saveBtn.disabled = false;
+        }
+
+        function renderCategories() {
+            const container = document.getElementById('categories-list');
+            
+            if (menuData.length === 0) {
+                container.innerHTML = '<div class="text-sm text-gray-500 text-center py-4">لا توجد أقسام. اضغط على (+ قسم جديد).</div>';
+            } else {
+                container.innerHTML = menuData.map((cat, index) => `
+                    <div class="list-item category-item ${activeCategoryIndex === index ? 'active' : ''}" onclick="selectCategory(${index})">
+                        <span class="font-bold flex-grow text-right">${cat.title}</span>
+                        <div class="flex gap-2">
+                            <button onclick="event.stopPropagation(); openModal('category', ${index})" class="btn-icon text-edit" title="تعديل">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
+                            </button>
+                            <button onclick="event.stopPropagation(); deleteCategory(${index})" class="btn-icon text-danger" title="حذف">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            if (activeCategoryIndex !== null && menuData[activeCategoryIndex]) {
+                renderItems();
+            } else {
+                document.getElementById('items-list').innerHTML = '<div class="text-center text-gray-500 py-10">الرجاء اختيار قسم لعرض الأصناف.</div>';
+                document.getElementById('current-category-title').innerText = 'اختر قسماً';
+                document.getElementById('add-item-btn').classList.add('hidden');
+            }
+        }
+
+        function selectCategory(index) {
+            activeCategoryIndex = index;
+            renderCategories();
+            renderItems();
+        }
+
+        function renderItems() {
+            if (activeCategoryIndex === null) return;
+            
+            const category = menuData[activeCategoryIndex];
+            document.getElementById('current-category-title').innerText = category.title;
+            document.getElementById('add-item-btn').classList.remove('hidden');
+
+            const container = document.getElementById('items-list');
+            
+            if (!category.items || category.items.length === 0) {
+                container.innerHTML = '<div class="text-center text-gray-500 py-6">لا يوجد أصناف في هذا القسم حالياً.</div>';
+                return;
+            }
+
+            container.innerHTML = category.items.map((item, index) => `
+                <div class="list-item bg-white bg-opacity-50 rounded-lg mb-1 border border-transparent hover:border-[#C89F59]">
+                    <div class="flex flex-col md:flex-row md:items-center w-full gap-2 md:gap-4">
+                        <span class="font-bold text-[#2C1810] md:w-1/2">${item.name}</span>
+                        <span class="text-[#C89F59] font-bold bg-[#2C1810] px-2 py-1 rounded text-sm w-fit">${item.price} ج.م</span>
+                    </div>
+                    <div class="flex gap-2 mr-4">
+                        <button onclick="openModal('item', ${index})" class="btn-icon text-edit" title="تعديل">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                        </button>
+                        <button onclick="deleteItem(${index})" class="btn-icon text-danger" title="حذف">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function deleteCategory(index) {
+            if(confirm('هل أنت متأكد من حذف هذا القسم بجميع أصنافه؟')) {
+                menuData.splice(index, 1);
+                if (activeCategoryIndex === index) activeCategoryIndex = null;
+                else if (activeCategoryIndex > index) activeCategoryIndex--;
+                renderCategories();
+            }
+        }
+
+        function deleteItem(index) {
+            if(confirm('هل أنت متأكد من حذف هذا الصنف؟')) {
+                menuData[activeCategoryIndex].items.splice(index, 1);
+                renderItems();
+            }
+        }
+
+        function openModal(type, index = -1) {
+            const modal = document.getElementById('modal');
+            const title = document.getElementById('modal-title');
+            const body = document.getElementById('modal-body');
+            
+            document.getElementById('modal-mode').value = type;
+            document.getElementById('modal-index').value = index;
+
+            if (type === 'category') {
+                title.innerText = index === -1 ? 'إضافة قسم جديد' : 'تعديل القسم';
+                const catName = index === -1 ? '' : menuData[index].title;
+                body.innerHTML = `
+                    <div>
+                        <label class="block text-sm font-bold mb-1 text-[#2C1810]">اسم القسم (يُفضل استخدام إيموجي كشكل جمالي)</label>
+                        <input type="text" id="cat-title-input" class="input-gold" value="${catName}" placeholder="مثال: ☕ المشروبات الساخنة">
+                    </div>
+                `;
+            } else if (type === 'item') {
+                title.innerText = index === -1 ? 'إضافة صنف جديد' : 'تعديل الصنف';
+                const itemName = index === -1 ? '' : menuData[activeCategoryIndex].items[index].name;
+                const itemPrice = index === -1 ? '' : menuData[activeCategoryIndex].items[index].price;
+                body.innerHTML = `
+                    <div>
+                        <label class="block text-sm font-bold mb-1 text-[#2C1810]">اسم الصنف</label>
+                        <input type="text" id="item-name-input" class="input-gold" value="${itemName}" placeholder="مثال: قهوة تركي">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold mb-1 mt-3 text-[#2C1810]">السعر (ج.م)</label>
+                        <input type="number" id="item-price-input" class="input-gold" value="${itemPrice}" placeholder="مثال: 50">
+                    </div>
+                `;
+            }
+            modal.classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.remove('active');
+        }
+
+        function saveModalData() {
+            const mode = document.getElementById('modal-mode').value;
+            const index = parseInt(document.getElementById('modal-index').value);
+
+            if (mode === 'category') {
+                const title = document.getElementById('cat-title-input').value.trim();
+                if (!title) return alert('الرجاء إدخال اسم القسم');
+                
+                if (index === -1) {
+                    menuData.push({ title: title, items: [] });
+                } else {
+                    menuData[index].title = title;
+                }
+                renderCategories();
+
+            } else if (mode === 'item') {
+                const name = document.getElementById('item-name-input').value.trim();
+                const price = document.getElementById('item-price-input').value.trim();
+                
+                if (!name || !price) return alert('الرجاء إدخال الاسم والسعر');
+
+                if (index === -1) {
+                    menuData[activeCategoryIndex].items.push({ name: name, price: price });
+                } else {
+                    menuData[activeCategoryIndex].items[index] = { name: name, price: price };
+                }
+                renderItems();
+            }
+            closeModal();
+        }
+    </script>
+</body>
+</html>
